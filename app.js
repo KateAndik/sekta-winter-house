@@ -5,8 +5,8 @@ const dialog = document.querySelector('#viewer');
 const data = window.weekData;
 const groups = data.collections;
 const advent = 'https://sektaschool.ru/files/softpower_2026/sekta-prikol-advent-2026.html';
-const house = 'assets/exterior-aligned.jpg';
-const plan = 'assets/floor-week.jpg';
+const house = 'assets/exterior-aligned.webp';
+const plan = 'assets/floor-week.webp';
 const features = window.weekExtras;
 const rooms = {
   porch: {name:'Крыльцо', x:50,y:84, photo:'porch-scene', points:[['pets','По следам лап',34,74],['welcome','Здесь всем рады',50,29]]},
@@ -64,7 +64,7 @@ function frame(className,photo,alt,source='',name='') {
   if(art){
     const panorama=ns('div','panorama'), picture=ns('picture','panorama-art');
     const portrait=document.createElement('source');portrait.media='(max-aspect-ratio: 149/100)';portrait.srcset=art.portrait.src;
-    const illustration=image(art.wide.src,alt,'full-art');illustration.decoding='sync';illustration.fetchPriority='high';
+    const illustration=image(art.wide.src,alt,'full-art');illustration.decoding='async';illustration.fetchPriority='high';
     picture.append(portrait,illustration);panorama.append(picture,box);view.append(panorama);
     for(const mode of ['portrait','wide']){
       const shot=art[mode];
@@ -78,7 +78,7 @@ function frame(className,photo,alt,source='',name='') {
     box.append(image(photo,alt,'full-art'));view.append(box);
   }
   if(className==='street'||className==='floor'||className.includes('room-kitchen')){
-    const shelf=image('assets/shelf-front.jpg','','fitted-shelf');
+    const shelf=image('assets/shelf-front.webp','','fitted-shelf');
     shelf.setAttribute('aria-hidden','true');box.append(shelf);
   }
   s.append(view);
@@ -150,7 +150,7 @@ function map(){
   s.append(indices);root.append(s);
 }
 function room(id){
-  const r=rooms[id];const [s,box]=frame('inside room-'+id,'assets/'+r.photo+'.jpg',r.name+' зимнего дома.','floor',r.name);
+  const r=rooms[id];const [s,box]=frame('inside room-'+id,'assets/'+r.photo+'.webp',r.name+' зимнего дома.','floor',r.name);
   const pinLayer=r.centered?s:box;
   for(const [to,label,x,y] of r.points)pinLayer.append(mark(label,to,x,y,r.centered?'room-entry':''));
   if(r.points.length>1){
@@ -160,36 +160,16 @@ function room(id){
     s.append(actions);
   }
   root.append(s);
-  const position=()=>{
-    if(!s.isConnected||!matchMedia('(max-aspect-ratio:1/1)').matches)return;
+  let viewportWidth=0;
+  const align=()=>{
+    if(!s.isConnected || viewportWidth===s.clientWidth)return;
+    viewportWidth=s.clientWidth;
+    if(!matchMedia('(max-aspect-ratio:1/1)').matches)return;
     const scroller=s.querySelector('.scene-pan');
     const focus={porch:.5,veranda:.475,kitchen:.625,gym:.5,dance:.5,living:.755}[id];
     scroller.scrollLeft=box.clientWidth*focus-scroller.clientWidth/2;
   };
-  const scroller=s.querySelector('.scene-pan');
-  const visiblePins=()=>{
-    if(!s.isConnected)return;
-    const portrait=matchMedia('(max-aspect-ratio:1/1)').matches;
-    const pins=Array.from(box.querySelectorAll('.marker')).sort((a,b)=>
-      Number.parseFloat(a.style.getPropertyValue('--y'))-Number.parseFloat(b.style.getPropertyValue('--y')));
-    const title=s.querySelector('.scene-title').getBoundingClientRect();
-    const actions=s.querySelector('.room-actions')?.getBoundingClientRect();
-    const start=title.bottom+18;
-    const end=(actions?.top||s.clientHeight)-16;
-    for(const [index,a] of pins.entries()){
-      a.style.visibility='';
-      if(!portrait){a.style.left='';a.style.top='';continue;}
-      if(actions)a.style.top=(start+(index+.5)*(end-start)/pins.length)+'px';
-      const half=a.offsetWidth/2;
-      const desired=Number.parseFloat(a.style.getPropertyValue('--x'))/100*box.clientWidth;
-      const minimum=scroller.scrollLeft+half+14;
-      const maximum=scroller.scrollLeft+scroller.clientWidth-half-14;
-      a.style.left=Math.max(minimum,Math.min(desired,maximum))+'px';
-    }
-  };
-  scroller.addEventListener('scroll',visiblePins,{passive:true});
-  const align=()=>{position();visiblePins();};
-  requestAnimationFrame(align);document.fonts.ready.then(align);window.addEventListener('resize',align);
+  requestAnimationFrame(align);window.addEventListener('resize',align);
   cleanup=()=>window.removeEventListener('resize',align);
 }
 function replaceHash(route,params){
