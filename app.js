@@ -84,7 +84,7 @@ function frame(className,photo,alt,source='',name='') {
   s.append(view);
   if(source)s.append(back(source));
   if(name)s.append(head(name,'scene-title'));
-  const status=ns('p','scene-loading-note','Открываем '+(name ? name.toLocaleLowerCase('ru') : 'дом')+'…');
+  const status=ns('p','scene-loading-note','Загружаем…');
   status.setAttribute('role','status');s.append(status);
   const pictures=Array.from(s.querySelectorAll('img'));
   Promise.allSettled(pictures.map(picture=>picture.decode())).then(()=>{
