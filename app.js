@@ -11,14 +11,14 @@ const features = window.weekExtras;
 const rooms = {
   porch: {name:'Крыльцо', x:50,y:84, photo:'porch-scene', points:[['pets','По следам лап',34,74],['welcome','Здесь всем рады',50,29]]},
   veranda: {name:'Веранда', x:10,y:46, photo:'veranda-scene', points:[['talks','Разговоры',21,72],['gossip','Пятничные сплетни',61,64],['finds','Бесплатные дни отменены',65,35],['quiz','Игра Жени',39,52]]},
-  kitchen: {name:'Кухня', x:33,y:42, photo:'kitchen-scene', points:[['shelf','Полка кружек',48,26],['table','За столом',51,82],['recipes','Книга рецептов',78,50]]},
+  kitchen: {name:'Кухня', x:33,y:42, photo:'kitchen-scene', points:[['table','За столом',51,82],['recipes','Книга рецептов',78,50]]},
   gym: {name:'Спортзал', x:74,y:23, photo:'gym-aligned', centered:true, points:[['workouts','Наши тренировки',50,50]]},
   dance: {name:'Танцзона', x:51,y:23, photo:'dance-aligned', centered:true, points:[['dances','Танцы',50,50]]},
   living: {name:'Гостиная', x:72,y:52, photo:'living-room', points:[['tree','Мой год в картинках',62,38],['advent','Адвент',88,24],['radio','Радио Тася',84,51]]}
 };
 const albums = {
   welcome:['Здесь всем рады','Крыльцо','porch'],pets:['По следам лап','Крыльцо','floor'],talks:['Разговоры на веранде без контекста','Веранда','veranda'],finds:['Бесплатные дни отменены','Веранда','veranda'],quiz:['Игра Жени','Веранда','veranda'],gossip:['Пятничные сплетни','Веранда','veranda'],
-  table:['За общим столом','Кухня','kitchen'],shelf:['Полка кружек','Кухня','kitchen'],recipes:['Книга рецептов','Кухня','kitchen'],
+  table:['За общим столом','Кухня','kitchen'],recipes:['Книга рецептов','Кухня','kitchen'],
   workouts:['Наши тренировки','Спортзал','floor'],dances:['Танцы','Танцзона','floor'],tree:['Мой год в картинках','Гостиная','living'],radio:['Радио Тася','Гостиная','living']
 };
 const ns = (tag, cls, text) => {
@@ -171,15 +171,28 @@ function room(id){
   };
   const scroller=s.querySelector('.scene-pan');
   const visiblePins=()=>{
+    if(!s.isConnected)return;
     const portrait=matchMedia('(max-aspect-ratio:1/1)').matches;
-    for(const a of box.querySelectorAll('.marker')){
-      const bounds=a.getBoundingClientRect();
-      a.style.visibility=portrait && r.points.length>1 && (bounds.left<2||bounds.right>innerWidth-2)?'hidden':'';
+    const pins=Array.from(box.querySelectorAll('.marker')).sort((a,b)=>
+      Number.parseFloat(a.style.getPropertyValue('--y'))-Number.parseFloat(b.style.getPropertyValue('--y')));
+    const title=s.querySelector('.scene-title').getBoundingClientRect();
+    const actions=s.querySelector('.room-actions')?.getBoundingClientRect();
+    const start=title.bottom+18;
+    const end=(actions?.top||s.clientHeight)-16;
+    for(const [index,a] of pins.entries()){
+      a.style.visibility='';
+      if(!portrait){a.style.left='';a.style.top='';continue;}
+      if(actions)a.style.top=(start+(index+.5)*(end-start)/pins.length)+'px';
+      const half=a.offsetWidth/2;
+      const desired=Number.parseFloat(a.style.getPropertyValue('--x'))/100*box.clientWidth;
+      const minimum=scroller.scrollLeft+half+14;
+      const maximum=scroller.scrollLeft+scroller.clientWidth-half-14;
+      a.style.left=Math.max(minimum,Math.min(desired,maximum))+'px';
     }
   };
   scroller.addEventListener('scroll',visiblePins,{passive:true});
   const align=()=>{position();visiblePins();};
-  requestAnimationFrame(align);window.addEventListener('resize',align);
+  requestAnimationFrame(align);document.fonts.ready.then(align);window.addEventListener('resize',align);
   cleanup=()=>window.removeEventListener('resize',align);
 }
 function replaceHash(route,params){
@@ -289,15 +302,6 @@ function listing(host,items,group,params){
   }
   input.addEventListener('input',paint);select.addEventListener('change',paint);paint();
 }
-function shelf(host,items,params){
-  const stage=ns('div','shelf-stage');stage.append(image('assets/mug-wall.jpg','Опубликованная в чате деревянная полка с кружками участников. Нажмите на ячейку.'));
-  const counts=[9,10,9,10,9];
-  for(const c of data.cells){
-    const b=button('','cup-zone',()=>showItem(c.item,'shelf'));b.setAttribute('aria-label',c.label);
-    const w=82.1/counts[c.row-1];Object.assign(b.style,{left:(10.65+(c.col-1)*w)+'%',top:(10.84+(c.row-1)*12.91)+'%',width:w+'%',height:'12.91%'});stage.append(b);
-  }
-  host.append(stage);
-}
 function book(host,items,params){
   const catalogue=ns('div','book-controls');const label=ns('label','','Оглавление');const select=ns('select');label.append(select);catalogue.append(label);
   items.forEach((v,i)=>{const o=ns('option','',(i+1)+'. '+(v.title||v.author));o.value=String(i);select.append(o);});
@@ -406,13 +410,13 @@ function album(id,params){
   if(id==='radio')return radio(body,items);
   if(id==='gossip')return gossip(body,items);
   if(id==='quiz')return quiz(body);
-  if(id==='shelf')return shelf(body,items,params);
   listing(body,items,id,params);
 }
 function render(){
   const old=lastRoute;lastRoute=location.hash;
   cleanup();cleanup=()=>{};silentMedia(root);closeViewer();root.replaceChildren();
   const [id,query]=location.hash.slice(1).split('?');
+  if(id==='shelf'){location.replace('#kitchen');return;}
   if(id==='bricks')brickScreen();
   else if(id==='home')facade();
   else if(id==='floor')map();

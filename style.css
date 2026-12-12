@@ -81,7 +81,7 @@
   .scene-title{top:max(65px,8svh);left:var(--pad);right:var(--pad);max-width:100%;text-align:left;font-size:clamp(2.6rem,9vw,4.4rem)}
   .inside .scene-pan{display:block;place-items:start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}.inside .scene-pan::-webkit-scrollbar{display:none}
   .inside .scene-image{width:max(100vw,150dvh);height:100dvh}
-  .inside.many-objects .marker{width:44px;height:44px;min-height:44px;border-radius:50%;font-size:0;padding:0}.inside.many-objects .marker:after{content:'+';font:400 1.55rem/1 Inter,sans-serif;color:var(--lime)}
+  .inside.many-objects .marker{width:max-content;max-width:calc(100vw - 28px);min-height:44px;border-radius:999px;font-size:clamp(1rem,4vw,1.2rem);padding:10px 15px;white-space:normal;text-align:center}
   .inside .room-actions,.map-index{display:flex;position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:max(15px,env(safe-area-inset-bottom));gap:7px;flex-wrap:wrap;justify-content:center}
   .map-link{min-height:40px;font-size:1rem;padding:7px 13px}.marker{font-size:clamp(.95rem,3.8vw,1.16rem);min-height:36px;padding:6px 10px}
   .intro-screen{background-position:66% center}.intro-logo{width:min(88vw,600px)}.brick-screen{background-position:61% center;background-image:linear-gradient(90deg,#103154b8,#10315433),url('assets/brick-scene.jpg')}.brick-copy{max-width:min(91%,560px)}.brick-count{font-size:clamp(7rem,24vw,10rem)}
