@@ -168,3 +168,5 @@ button.book-back{cursor:pointer;background:transparent;border:0;color:var(--ink)
 .scene-loading .scene-pan{opacity:0}
 .scene-loading .marker{visibility:hidden}
 .scene-loading-note{position:absolute;inset:47% 20px auto;text-align:center;color:#fff;z-index:3;font-size:1rem}
+
+.album-workouts .album-summary{white-space:pre-line;max-width:65ch}
