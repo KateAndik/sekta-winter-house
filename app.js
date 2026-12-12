@@ -151,9 +151,6 @@ function map(){
 }
 function room(id){
   const r=rooms[id];const [s,box]=frame('inside room-'+id,'assets/'+r.photo+'.jpg',r.name+' зимнего дома.','floor',r.name);
-  if(id==='veranda'){
-    const print=image(features.quiz[0].media[0].poster,'','veranda-card');print.setAttribute('aria-hidden','true');box.append(print);
-  }
   const pinLayer=r.centered?s:box;
   for(const [to,label,x,y] of r.points)pinLayer.append(mark(label,to,x,y,r.centered?'room-entry':''));
   if(r.points.length>1){

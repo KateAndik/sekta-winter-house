@@ -108,7 +108,6 @@
  .floor:has(.panorama) .map-index{display:none}.floor .marker{font-size:clamp(.92rem,3.8vw,1.3rem);padding:7px 11px}.floor a[href="#veranda"].marker{left:max(37px,var(--x))}
 }
 @media(max-width:350px){.floor .marker{padding:7px;font-size:.88rem}}
-.veranda-card{position:absolute;width:6%;height:4.7%;left:40%;top:59.4%;object-fit:cover;transform:rotate(-9deg) skewX(15deg);border:1px solid #d5c7b1;box-shadow:1px 2px 3px #46301d77;pointer-events:none}
 @media(pointer:coarse){.marker,.map-link{min-height:44px}.floor .marker{padding-block:8px}.cup-zone{touch-action:manipulation}}
 button.book-back{cursor:pointer;background:transparent;border:0;color:var(--ink)}button.book-back:disabled{cursor:default}
 
