@@ -56,7 +56,7 @@ function warmPanorama(id){
   if(!Array.from(document.querySelectorAll('link[rel="preload"]')).some(node=>node.href===link.href))document.head.append(link);
 }
 function frame(className,photo,alt,source='',name='') {
-  const s=ns('section','scene '+className);
+  const s=ns('section','scene scene-loading '+className);
   s.style.setProperty('--scene','url("'+photo+'")');
   const box=ns('div','scene-image');
   const view=ns('div','scene-pan');
@@ -84,10 +84,24 @@ function frame(className,photo,alt,source='',name='') {
   s.append(view);
   if(source)s.append(back(source));
   if(name)s.append(head(name,'scene-title'));
+  const status=ns('p','scene-loading-note','Открываем '+(name ? name.toLocaleLowerCase('ru') : 'дом')+'…');
+  status.setAttribute('role','status');s.append(status);
+  const pictures=Array.from(s.querySelectorAll('img'));
+  Promise.allSettled(pictures.map(picture=>picture.decode())).then(()=>{
+    s.classList.remove('scene-loading');status.remove();
+  });
   return [s,box];
 }
 function mark(label,to,x,y,extra=''){
   const a=to==='advent'?external(label,advent,'marker '+extra):anchor(label,'#'+to,'marker '+extra);
+  if(Object.hasOwn(rooms,to)){
+    const preload=()=>{
+      const src='assets/'+rooms[to].photo+'.webp';
+      if(Array.from(document.querySelectorAll('link[rel="preload"]')).some(link=>link.getAttribute('href')===src))return;
+      const link=ns('link');link.rel='preload';link.as='image';link.href=src;document.head.append(link);
+    };
+    a.addEventListener('pointerenter',preload,{once:true});a.addEventListener('focus',preload,{once:true});
+  }
   if(to==='advent')a.setAttribute('aria-label','Открыть адвент в новой вкладке');
   a.style.setProperty('--x',x+'%');a.style.setProperty('--y',y+'%');return a;
 }
@@ -292,7 +306,6 @@ function book(host,items,params){
     else if(p.media[0]?.kind==='photo')cover.append(image(p.media[0].src,p.title||'Блюдо'));
     const copy=ns('div','book-page');copy.append(ns('span','folio',(n+1)+' / '+items.length),ns('h2','',p.title||'Рецепт'),ns('p','byline',meta(p)),ns('div','recipe-text',p.text));
     if(p.attachmentText)copy.append(ns('div','recipe-attachment',p.attachmentText));
-    if(p.media.length)copy.append(button('Вложения из чата','quiet',()=>showItem(p,'recipes')));
     responses(copy,p);
     const nav=ns('div','book-nav');const prev=button('Назад','back book-back',()=>{n--;turn();});const next=button('Следующий рецепт','quiet',()=>{n++;turn();});prev.disabled=n===0;next.disabled=n===items.length-1;nav.append(prev,next);copy.append(nav);leaf.append(cover,copy);
     const qs=new URLSearchParams();if(n)qs.set('r',n+1);replaceHash('recipes',qs);

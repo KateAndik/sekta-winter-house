@@ -88,7 +88,7 @@
 }
 @media(max-width:650px){
  .album-hero{min-height:230px;padding:14px 20px 29px}.album-hero:before{background-image:linear-gradient(90deg,#142d41ec 0%,#142d41c9 47%,#142d417a 100%),var(--hero)}.album-hero:after{top:15px;right:12px;width:57px}.album h1{font-size:clamp(2.75rem,11vw,4.2rem);max-width:95%;margin:12px 0}.album-body{padding:25px 15px 65px}.album-summary{font-size:.98rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px}.results{margin:10px 0 19px}.card-meta{font-size:.78rem}.snippet{font-size:.87rem}.story-card.text-card{padding:14px 11px}.card-title{font-size:1.2rem}.tools select{max-width:40%;padding:7px 10px}.tools input{font-size:1rem}
- .book-spread{grid-template-columns:1fr}.book-illustration{min-height:0;aspect-ratio:1.85}.book-illustration img{object-fit:cover}.book-controls label{display:block}.book-controls select{display:block;width:100%;margin-top:5px}
+ .book-spread{grid-template-columns:1fr}.book-illustration{width:100%;height:clamp(210px,58vw,350px);min-height:0;aspect-ratio:auto}.book-illustration img{object-fit:cover}.book-controls label{display:block}.book-controls select{display:block;width:100%;margin-top:5px}
  .record{grid-template-columns:67px minmax(0,1fr);gap:13px;padding:14px}.vinyl{align-self:start;margin-top:9px}.record-copy h2{font-size:1.7rem}.radio-note{font-size:.93rem}.viewer-content{padding:16px}
 }
 @media(max-height:520px) and (orientation:landscape){.brick-screen{padding:68px var(--pad) 28px}.brick-copy{max-width:75%}.brick-count{font-size:5.7rem}.brick-copy h1,.brick-word{font-size:1.8rem}.brick-note{margin-top:12px;font-size:.93rem}.brick-copy .primary{margin-top:12px}.intro-logo{max-width:50vw}.intro-screen{gap:15px}}
@@ -164,3 +164,7 @@ button.book-back{cursor:pointer;background:transparent;border:0;color:var(--ink)
 .welcome-post{max-width:65ch;margin:clamp(24px,4vw,55px) auto 0;padding:clamp(22px,3vw,40px);background:#fffdf6ed;border-radius:12px}
 @media(max-width:850px){.welcome-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.welcome-cards{grid-template-columns:1fr;gap:22px}.album-welcome .album-body{padding-inline:20px}}
+
+.scene-loading .scene-pan{opacity:0}
+.scene-loading .marker{visibility:hidden}
+.scene-loading-note{position:absolute;inset:47% 20px auto;text-align:center;color:#fff;z-index:3;font-size:1rem}
